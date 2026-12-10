@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef7f4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1917" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="澄眸" />
+  <title>澄眸 · 跨端护眼与远眺提醒</title>
+  <style>
+    :root {
+      --bg-grad-1: #eaf6f2;
+      --bg-grad-2: #e6f2fa;
+      --bg-grad-3: #f4f9f6;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.88);
+      --card-shadow: 0 10px 30px rgba(34, 94, 82, 0.06);
+      --text-main: #1b332e;
+      --text-sub: #54726b;
+      --text-muted: #84a099;
+      --accent: #2f9e84;
+      --accent-soft: rgba(47, 158, 132, 0.13);
+      --accent-sky: #3b8cc4;
+      --accent-sky-soft: rgba(59, 140, 196, 0.13);
+      --warn: #d9822b;
+      --warn-soft: rgba(217, 130, 43, 0.14);
+      --danger: #d65a5a;
+      --surface-pill: rgba(235, 246, 242, 0.85);
+      --divider: rgba(47, 158, 132, 0.11);
+      --nav-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-grad-1: #0d1715;
+        --bg-grad-2: #101d22;
+        --bg-grad-3: #13221f;
+        --card-bg: rgba(24, 38, 35, 0.74);
+        --card-border: rgba(255, 255, 255, 0.09);
+        --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+        --text-main: #e6f4f0;
+        --text-sub: #9cb8b1;
+        --text-muted: #66827b;
+        --accent: #44b89c;
+        --accent-soft: rgba(68, 184, 156, 0.18);
+        --accent-sky: #58a6dc;
+        --accent-sky-soft: rgba(88, 166, 220, 0.18);
+        --warn: #eba04e;
+        --warn-soft: rgba(235, 160, 78, 0.18);
+        --danger: #e27070;
+        --surface-pill: rgba(31, 50, 46, 0.85);
+        --divider: rgba(255, 255, 255, 0.08);
+        --nav-bg: rgba(20, 33, 30, 0.86);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(145deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 52%, var(--bg-grad-3) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* 顶部栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #56c4a7 0%, #5ca9dd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(47, 158, 132, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      color: var(--text-sub);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .sync-badge:active {
+      transform: scale(0.96);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .sync-dot.warn {
+      background: var(--warn);
+    }
+
+    /* 磨砂卡片 */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-main);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* 主圆环计时区 */
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 6px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 210px;
+      height: 210px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--divider);
+      stroke-width: 11;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#chengmouGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .ring-time {
+      font-size: 36px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .ring-limit {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* 多端贡献胶囊 */
+    .device-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: var(--surface-pill);
+      border: 1px solid var(--divider);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .device-pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(47, 158, 132, 0.3);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 快捷操作按钮行 */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #34a88c 0%, #3d93c9 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(47, 158, 132, 0.24);
+    }
+
+    .btn-soft {
+      background: var(--surface-pill);
+      color: var(--text-main);
+      border: 1px solid var(--divider);
+    }
+
+    /* 沙盘模拟横幅 */
+    .demo-box {
+      background: var(--accent-sky-soft);
+      border: 1px solid rgba(59, 140, 196, 0.22);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-text {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .demo-text strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .btn-mini {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-sky);
+      color: #fff;
+      border: none;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 参数自定义滑块与档位 */
+    .setting-block {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-block:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .setting-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .setting-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .setting-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-pill);
+      color: var(--text-sub);
+      border: 1px solid var(--divider);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    .num-input {
+      width: 64px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--divider);
+      background: var(--surface-pill);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* 表单与输入框 */
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--divider);
+      background: var(--surface-pill);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* 平台指南列表 */
+    .platform-item {
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--surface-pill);
+      border: 1px solid var(--divider);
+      margin-bottom: 10px;
+    }
+
+    .platform-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .platform-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .platform-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .platform-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* 底部悬浮双栏导航 */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(14px, env(safe-area-inset-bottom));
+      background: var(--nav-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 28px rgba(20, 60, 50, 0.14);
+      border-radius: 999px;
+      padding: 5px;
+      display: flex;
+      gap: 4px;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .nav-tab {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #34a88c 0%, #3d93c9 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(47, 158, 132, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* 全屏强制黑屏护眼遮罩 */
+    .blackout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #050807;
+      color: #d7ebe5;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .blackout-overlay.show {
+      display: flex;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .breathe-orb {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(68, 184, 156, 0.28) 0%, rgba(68, 184, 156, 0.05) 65%, transparent 100%);
+      border: 1.5px solid rgba(68, 184, 156, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .blackout-countdown {
+      font-size: 44px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #7ce0c6;
+    }
+
+    .blackout-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #e8f5f1;
+    }
+
+    .blackout-sub {
+      font-size: 14px;
+      color: #84a59d;
+      max-width: 340px;
+      line-height: 1.6;
+      margin-bottom: 34px;
+    }
+
+    .blackout-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .blackout-btn {
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: #b8d4cd;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .blackout-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hold-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(214, 90, 90, 0.32);
+      transition: width 0.05s linear;
+    }
+
+    /* 轻量 Toast (2秒自动消失) */
+    .toast {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(24, 42, 38, 0.92);
+      color: #effaf7;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 10000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">已保存设置</div>
+
+  <div class="container">
+    <!-- 顶部品牌栏 -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M2.5 12C4.8 7.6 8.2 5.5 12 5.5C15.8 5.5 19.2 7.6 21.5 12C19.2 16.4 15.8 18.5 12 18.5C8.2 18.5 4.8 16.4 2.5 12Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3.2" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">澄眸</div>
+          <div class="brand-sub" id="deviceSubtitle">多端去重合计时钟 · 远眺护眼</div>
+        </div>
+      </div>
+      <div class="sync-badge" id="syncBadgeBtn" title="点击立即同步多端用眼时长">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusText">本地守护中</span>
+      </div>
+    </header>
+
+    <!-- Tab 1: 主页 -->
+    <main id="tab-home" class="tab-pane active">
+      <!-- 核心圆环卡片 -->
+      <section class="glass-card">
+        <div class="card-header">
+          <div class="card-title">当前周期累计用眼</div>
+          <span class="card-tag" id="dedupTag">去重合并计时</span>
+        </div>
+
+        <div class="ring-wrap">
+          <div class="ring-box">
+            <svg class="ring-svg" viewBox="0 0 210 210">
+              <defs>
+                <linearGradient id="chengmouGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#36b394" />
+                  <stop offset="100%" stop-color="#4595d1" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="105" cy="105" r="88"></circle>
+              <circle id="ringProgress" class="ring-progress" cx="105" cy="105" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-label" id="ringStateLabel">距离远眺黑屏还剩</span>
+              <div class="ring-time" id="ringRemainText">30:00</div>
+              <span class="ring-limit" id="ringUsedSummary">已累计 00:00 / 阈值 30分</span>
+            </div>
+          </div>
+
+          <!-- 各端贡献胶囊 -->
+          <div class="device-pills" id="devicePillsContainer">
+            <div class="device-pill active">本机 · 0分</div>
+          </div>
+
+          <!-- 快捷控制 -->
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnStartBreakNow">立即黑屏远眺</button>
+            <button class="btn btn-soft" id="btnResetCycle">清零本轮计时</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 安卓原生全局悬浮黑屏权限卡片（仅安卓 APK 内或需要提示时展示） -->
+      <section class="glass-card" id="androidPermCard" style="display: none;">
+        <div class="card-header">
+          <div class="card-title">安卓全局强制黑屏权限</div>
+          <span class="card-tag" id="androidOverlayStatusTag">待授权</span>
+        </div>
+        <div class="platform-desc" style="margin-bottom: 12px;">
+          开启「显示在其他应用上层」与「忽略电池优化」后，即使正在刷短视频或玩平板，累计满设定时长也会直接弹出全屏纯黑护眼层。
+        </div>
+        <div class="action-row" style="margin-top: 0;">
+          <button class="btn btn-primary" id="btnGrantOverlay">开启全局黑屏悬浮窗</button>
+          <button class="btn btn-soft" id="btnGrantBattery">后台常驻防杀保护</button>
+        </div>
+      </section>
+
+      <!-- 快速时长调节卡片 -->
+      <section class="glass-card">
+        <div class="card-header">
+          <div class="card-title">护眼节律设定</div>
+          <span class="card-tag">多端自动同步</span>
+        </div>
+
+        <!-- 连续用眼阈值 -->
+        <div class="setting-block">
+          <div class="setting-top">
+            <span class="setting-name">连续观看屏幕多久后强制黑屏</span>
+            <span class="setting-val" id="workLimitLabel">30 分钟</span>
+          </div>
+          <div class="preset-chips" id="workPresetChips">
+            <span class="chip" data-min="20">20分</span>
+            <span class="chip active" data-min="30">30分</span>
+            <span class="chip" data-min="45">45分</span>
+            <span class="chip" data-min="50">50分</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="workLimitSlider" min="1" max="120" value="30" />
+            <input type="number" id="workLimitInput" class="num-input" min="1" max="240" value="30" />
+          </div>
+        </div>
+
+        <!-- 强制黑屏持续秒数 -->
+        <div class="setting-block">
+          <div class="setting-top">
+            <span class="setting-name">每次强制黑屏远眺时长</span>
+            <span class="setting-val" id="breakDurationLabel">60 秒</span>
+          </div>
+          <div class="preset-chips" id="breakPresetChips">
+            <span class="chip" data-sec="20">20秒</span>
+            <span class="chip active" data-sec="60">60秒</span>
+            <span class="chip" data-sec="120">2分</span>
+            <span class="chip" data-sec="180">3分</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="breakDurationSlider" min="10" max="300" step="5" value="60" />
+            <input type="number" id="breakDurationInput" class="num-input" min="5" max="600" value="60" />
+          </div>
+        </div>
+
+        <!-- 自然离屏自动清零 -->
+        <div class="setting-block">
+          <div class="setting-top">
+            <span class="setting-name">所有设备息屏多久视为已自然休息</span>
+            <span class="setting-val" id="naturalRestLabel">5 分钟</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="naturalRestSlider" min="2" max="20" value="5" />
+            <input type="number" id="naturalRestInput" class="num-input" min="1" max="60" value="5" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 2: 设置与跨端绑定 -->
+    <main id="tab-settings" class="tab-pane">
+      <!-- 多端云同步配置 -->
+      <section class="glass-card">
+        <div class="card-header">
+          <div class="card-title">多端 Gist 云端同步池</div>
+          <span class="card-tag" id="providerTag">支持 GitHub / Gitee</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">当前设备名称（用于区分手机/平板/电脑贡献）</label>
+          <input type="text" id="deviceNameInput" class="field-input" placeholder="例如：iQOO 手机 / 平板 / MacBook" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">云端平台选择</label>
+          <div class="preset-chips" id="providerChips" style="margin-bottom: 4px;">
+            <span class="chip active" data-provider="github">GitHub</span>
+            <span class="chip" data-provider="gitee">Gitee</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">私人令牌 (Personal Access Token，仅需勾选 gist 权限)</label>
+          <input type="password" id="gistTokenInput" class="field-input" placeholder="粘贴 GitHub 或 Gitee Token" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Gist ID（留空点击下方「自动创建同步库」即可）</label>
+          <input type="text" id="gistIdInput" class="field-input" placeholder="已绑定的 Gist ID" />
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="btnSaveAndSync">保存并立即同步</button>
+          <button class="btn btn-soft" id="btnCreateVault">自动创建新同步库</button>
+        </div>
+
+        <div class="setting-block" style="margin-top: 8px;">
+          <div class="field-label">一键跨端配对码（兼容直接粘贴「时光待办 / 赏味志」配对码）</div>
+          <div class="slider-row" style="margin-top: 6px;">
+            <input type="text" id="pairCodeInput" class="field-input" placeholder="粘贴 CM1- / TT1- / SL1- 配对码" />
+            <button class="btn-mini" id="btnImportPairCode" style="padding: 10px 13px;">导入</button>
+            <button class="btn-mini" id="btnCopyPairCode" style="padding: 10px 13px; background: var(--accent);">复制本机码</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <button class="btn btn-soft" id="btnSimulateRelay" style="width: 100%;">一键模拟跨端达标黑屏</button>
+        </div>
+      </section>
+
+      <!-- 全平台接入说明 -->
+      <section class="glass-card">
+        <div class="card-header">
+          <div class="card-title">全平台设备联动指南</div>
+          <span class="card-tag">电脑 + 安卓 + iOS</span>
+        </div>
+
+        <div class="platform-item">
+          <div class="platform-head">
+            <span class="platform-title">1. Android 手机 & 安卓平板 (澄眸.apk)</span>
+            <span class="card-tag">原生全局黑屏</span>
+          </div>
+          <div class="platform-desc">
+            安装项目目录下的 <code>澄眸.apk</code>，开启「悬浮窗权限」后，后台自动监测屏幕点亮与锁屏，跨设备累计达标立即弹出系统级全屏黑屏遮罩。
+          </div>
+        </div>
+
+        <div class="platform-item">
+          <div class="platform-head">
+            <span class="platform-title">2. macOS & Windows 电脑端守护程序</span>
+            <span class="card-tag">键鼠闲置识别</span>
+          </div>
+          <div class="platform-desc">
+            运行 <code>desktop/chengmou_desktop.py</code>（或双击 Mac/Win 启动脚本），自动监测键鼠活跃、排除离开座位挂机时间，达标时弹出覆盖所有显示器的无边框置顶黑屏。
+          </div>
+        </div>
+
+        <div class="platform-item">
+          <div class="platform-head">
+            <span class="platform-title">3. iPhone & iPad (快捷指令自动锁屏)</span>
+            <button class="btn-mini" id="btnCopyIosScript">复制 iOS 脚本参数</button>
+          </div>
+          <div class="platform-desc">
+            在 iOS「快捷指令 -> 自动化」中设置「当打开常用 App 时」请求云端账本；若手机+平板已累计满额度，立即自动执行系统 <strong>「锁定屏幕」</strong> 强制休息。
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部轻量居中 GitHub 仓库与在线网页版胶囊 -->
+      <footer style="text-align:center;padding:4px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <button type="button" id="btnOpenGithubRepo" style="border:1px solid var(--divider);background:var(--card-bg);color:var(--text-sub);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+          <span>GitHub 仓库：github.com/Bibubibu1106/chengmou-eyecare ↗</span>
+        </button>
+        <button type="button" id="btnOpenGithubPages" style="border:1px solid var(--divider);background:var(--card-bg);color:var(--text-sub);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+          <span>在线网页版：bibubibu1106.github.io/chengmou-eyecare ↗</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 底部悬浮双栏 -->
+  <nav class="bottom-nav">
+    <div class="nav-tab active" data-tab="tab-home">主页</div>
+    <div class="nav-tab" data-tab="tab-settings">设置</div>
+  </nav>
+
+  <!-- 全屏强制黑屏护眼层 -->
+  <div id="blackoutOverlay" class="blackout-overlay">
+    <div class="breathe-orb">
+      <div id="blackoutCountdown" class="blackout-countdown">60s</div>
+    </div>
+    <div class="blackout-title">澄眸 · 请看向 6 米外远处</div>
+    <div id="blackoutSubText" class="blackout-sub">
+      多端已累计观看屏幕达到设定阈值，请放松睫状肌，跟从呼吸光环缓慢眨眼远眺。
+    </div>
+    <div class="blackout-actions">
+      <button class="blackout-btn" id="btnSnoozeBreak">延后 5 分钟</button>
+      <button class="blackout-btn" id="btnHoldSkip">
+        <span class="hold-progress" id="holdSkipBar"></span>
+        <span style="position: relative; z-index: 1;">长按 1.5 秒跳过本次</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'chengmou_eyecare_state_v1';
+      const GIST_FILENAME = 'chengmou_eyecare_sync_v1.json';
+      const SLICE_SECONDS = 30; // 每个活跃时间片代表 30 秒
+
+      function detectDefaultDeviceName() {
+        const ua = navigator.userAgent || '';
+        if (/iPad/i.test(ua)) return 'iPad 平板';
+        if (/iPhone/i.test(ua)) return 'iPhone 手机';
+        if (/Android/i.test(ua)) {
+          return /Mobile/i.test(ua) ? 'Android 手机' : 'Android 平板';
+        }
+        if (/Macintosh/i.test(ua)) return 'Mac 电脑';
+        if (/Windows/i.test(ua)) return 'Windows 电脑';
+        return '澄眸终端';
+      }
+
+      function genDeviceId() {
+        return 'dev_' + Math.random().toString(36).slice(2, 8) + '_' + Date.now().toString(36).slice(-4);
+      }
+
+      const defaultState = {
+        deviceId: genDeviceId(),
+        deviceName: detectDefaultDeviceName(),
+        provider: 'github', // 'github' | 'gitee'
+        token: '',
+        gistId: '',
+        config: {
+          workLimitMinutes: 30,
+          breakDurationSeconds: 60,
+          naturalRestMinutes: 5,
+          snoozeMinutes: 5,
+          updatedAt: Date.now()
+        },
+        lastResetAt: Date.now(),
+        snoozeUntil: 0,
+        devices: {}
+      };
+
+      let state = loadState();
+      let isBreakActive = false;
+      let breakRemainingSec = 0;
+      let breakTimerId = null;
+      let lastSyncTime = 0;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign({}, defaultState, parsed, {
+              config: Object.assign({}, defaultState.config, parsed.config || {}),
+              devices: parsed.devices || {}
+            });
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        notifyNativeBridge();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._tid);
+        el._tid = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      // 记录当前设备活跃时间片（30秒粒度）
+      function recordLocalHeartbeat(nowMs) {
+        const now = nowMs || Date.now();
+        const slot = Math.floor(now / 1000 / SLICE_SECONDS);
+        const cutoffSlot = slot - 360; // 仅保留最近 3 小时的时间片
+
+        if (!state.devices[state.deviceId]) {
+          state.devices[state.deviceId] = {
+            name: state.deviceName,
+            lastSeen: now,
+            slices: []
+          };
+        }
+        const dev = state.devices[state.deviceId];
+        dev.name = state.deviceName;
+        dev.lastSeen = now;
+        const set = new Set((dev.slices || []).filter((s) => s >= cutoffSlot));
+        set.add(slot);
+        dev.slices = Array.from(set).sort((a, b) => a - b);
+      }
+
+      // 核心：多端时间片去重合并计算（15m + 15m = 30m，同时亮屏不双倍计算）
+      function computeDeduplicatedUsage(nowMs) {
+        const now = nowMs || Date.now();
+        const resetSlot = Math.floor((state.lastResetAt || 0) / 1000 / SLICE_SECONDS);
+        const naturalGapSlots = Math.max(2, Math.round(((state.config.naturalRestMinutes || 5) * 60) / SLICE_SECONDS));
+
+        // 1. 收集所有设备在 resetSlot 之后的全部时间片
+        const unionMap = new Map(); // slot -> [deviceNames]
+        const perDeviceSlots = {};
+
+        Object.keys(state.devices || {}).forEach((id) => {
+          const d = state.devices[id];
+          if (!d || !Array.isArray(d.slices)) return;
+          const valid = d.slices.filter((s) => s >= resetSlot);
+          if (valid.length > 0) {
+            perDeviceSlots[id] = { name: d.name || '设备', count: 0, lastSeen: d.lastSeen || 0 };
+            valid.forEach((s) => {
+              if (!unionMap.has(s)) unionMap.set(s, []);
+              unionMap.get(s).push(id);
+            });
+          }
+        });
+
+        const sortedSlots = Array.from(unionMap.keys()).sort((a, b) => a - b);
+        if (sortedSlots.length === 0) {
+          return { activeSeconds: 0, deviceBreakdown: [] };
+        }
+
+        // 2. 检查是否存在自然休息间隔（连续 naturalRestMinutes 无任何设备活跃）
+        const currentSlot = Math.floor(now / 1000 / SLICE_SECONDS);
+        if (currentSlot - sortedSlots[sortedSlots.length - 1] >= naturalGapSlots) {
+          // 所有设备都已息屏超过自然休息阈值，自动清零
+          state.lastResetAt = now;
+          return { activeSeconds: 0, deviceBreakdown: [] };
+        }
+
+        let cycleStartIdx = 0;
+        for (let i = sortedSlots.length - 1; i > 0; i--) {
+          if (sortedSlots[i] - sortedSlots[i - 1] >= naturalGapSlots) {
+            cycleStartIdx = i;
+            break;
+          }
+        }
+
+        const activeSlots = sortedSlots.slice(cycleStartIdx);
+        activeSlots.forEach((s) => {
+          const devIds = unionMap.get(s) || [];
+          devIds.forEach((id) => {
+            if (perDeviceSlots[id]) perDeviceSlots[id].count += 1;
+          });
+        });
+
+        const breakdown = Object.keys(perDeviceSlots)
+          .map((id) => ({
+            id,
+            name: perDeviceSlots[id].name,
+            seconds: perDeviceSlots[id].count * SLICE_SECONDS,
+            isSelf: id === state.deviceId
+          }))
+          .filter((item) => item.seconds > 0)
+          .sort((a, b) => b.seconds - a.seconds);
+
+        return {
+          activeSeconds: activeSlots.length * SLICE_SECONDS,
+          deviceBreakdown: breakdown
+        };
+      }
+
+      function formatMMSS(totalSec) {
+        const s = Math.max(0, Math.round(totalSec));
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+
+      function renderUI() {
+        const usage = computeDeduplicatedUsage(Date.now());
+        const limitSec = Math.max(60, (Number(state.config.workLimitMinutes) || 30) * 60);
+        const remainSec = Math.max(0, limitSec - usage.activeSeconds);
+        const ratio = Math.min(1, usage.activeSeconds / limitSec);
+
+        // 圆环进度
+        const circumference = 2 * Math.PI * 88;
+        const offset = circumference * (1 - ratio);
+        const ringEl = document.getElementById('ringProgress');
+        if (ringEl) ringEl.style.strokeDashoffset = String(offset.toFixed(2));
+
+        document.getElementById('ringRemainText').textContent = formatMMSS(remainSec);
+        document.getElementById('ringUsedSummary').textContent =
+          '已累计 ' + formatMMSS(usage.activeSeconds) + ' / 阈值 ' + state.config.workLimitMinutes + '分';
+
+        // 渲染各端明细胶囊
+        const pillsBox = document.getElementById('devicePillsContainer');
+        if (usage.deviceBreakdown.length === 0) {
+          pillsBox.innerHTML = '<div class="device-pill active">' + state.deviceName + ' · 0分</div>';
+        } else {
+          pillsBox.innerHTML = usage.deviceBreakdown.map((d) => {
+            const minText = (d.seconds / 60).toFixed(d.seconds % 60 === 0 ? 0 : 1) + '分';
+            return '<div class="device-pill ' + (d.isSelf ? 'active' : '') + '">' +
+              d.name + ' · ' + minText + '</div>';
+          }).join('');
+        }
+
+        // 同步设置滑块显示
+        document.getElementById('workLimitLabel').textContent = state.config.workLimitMinutes + ' 分钟';
+        document.getElementById('workLimitSlider').value = state.config.workLimitMinutes;
+        document.getElementById('workLimitInput').value = state.config.workLimitMinutes;
+
+        document.getElementById('breakDurationLabel').textContent = state.config.breakDurationSeconds + ' 秒';
+        document.getElementById('breakDurationSlider').value = state.config.breakDurationSeconds;
+        document.getElementById('breakDurationInput').value = state.config.breakDurationSeconds;
+
+        document.getElementById('naturalRestLabel').textContent = state.config.naturalRestMinutes + ' 分钟';
+        document.getElementById('naturalRestSlider').value = state.config.naturalRestMinutes;
+        document.getElementById('naturalRestInput').value = state.config.naturalRestMinutes;
+
+        document.querySelectorAll('#workPresetChips .chip').forEach((c) => {
+          c.classList.toggle('active', Number(c.dataset.min) === Number(state.config.workLimitMinutes));
+        });
+        document.querySelectorAll('#breakPresetChips .chip').forEach((c) => {
+          c.classList.toggle('active', Number(c.dataset.sec) === Number(state.config.breakDurationSeconds));
+        });
+        document.querySelectorAll('#providerChips .chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.provider === state.provider);
+        });
+
+        // 检查是否达到强制黑屏阈值
+        const now = Date.now();
+        if (!isBreakActive && usage.activeSeconds >= limitSec && now >= (state.snoozeUntil || 0)) {
+          triggerForceBreak(usage);
+        }
+      }
+
+      function triggerForceBreak(usageInfo) {
+        if (isBreakActive) return;
+        isBreakActive = true;
+        breakRemainingSec = Math.max(5, Number(state.config.breakDurationSeconds) || 60);
+
+        // 如果在安卓 APK 内且已授权系统级全局悬浮窗，同时拉起原生全局黑屏层
+        if (window.AndroidBridge && typeof window.AndroidBridge.showGlobalBlackout === 'function') {
+          try {
+            window.AndroidBridge.showGlobalBlackout(breakRemainingSec, Number(state.config.snoozeMinutes) || 5);
+          } catch (e) {}
+        }
+
+        const overlay = document.getElementById('blackoutOverlay');
+        const subText = document.getElementById('blackoutSubText');
+        if (usageInfo && usageInfo.deviceBreakdown && usageInfo.deviceBreakdown.length > 0) {
+          const detail = usageInfo.deviceBreakdown
+            .map((d) => d.name + ' ' + Math.round(d.seconds / 60) + '分钟')
+            .join(' + ');
+          subText.textContent = '跨端累计已达 ' + state.config.workLimitMinutes + ' 分钟（' + detail + '）。请移开视线看向 6 米外远处，放松眼部肌肉。';
+        }
+        overlay.classList.add('show');
+        updateBreakCountdownUI();
+
+        clearInterval(breakTimerId);
+        breakTimerId = setInterval(() => {
+          breakRemainingSec -= 1;
+          updateBreakCountdownUI();
+          if (breakRemainingSec <= 0) {
+            finishBreakAndReset('远眺完成，已开启新一轮护眼周期');
+          }
+        }, 1000);
+      }
+
+      function updateBreakCountdownUI() {
+        const el = document.getElementById('blackoutCountdown');
+        if (el) el.textContent = Math.max(0, breakRemainingSec) + 's';
+      }
+
+      function finishBreakAndReset(toastMsg) {
+        clearInterval(breakTimerId);
+        isBreakActive = false;
+        state.lastResetAt = Date.now();
+        state.snoozeUntil = 0;
+        document.getElementById('blackoutOverlay').classList.remove('show');
+        if (window.AndroidBridge && typeof window.AndroidBridge.hideGlobalBlackout === 'function') {
+          try { window.AndroidBridge.hideGlobalBlackout(); } catch (e) {}
+        }
+        saveState();
+        renderUI();
+        syncWithCloud(false);
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function snoozeBreak() {
+        clearInterval(breakTimerId);
+        isBreakActive = false;
+        const snoozeMin = Number(state.config.snoozeMinutes) || 5;
+        state.snoozeUntil = Date.now() + snoozeMin * 60 * 1000;
+        document.getElementById('blackoutOverlay').classList.remove('show');
+        if (window.AndroidBridge && typeof window.AndroidBridge.hideGlobalBlackout === 'function') {
+          try { window.AndroidBridge.hideGlobalBlackout(); } catch (e) {}
+        }
+        saveState();
+        renderUI();
+        syncWithCloud(false);
+        showToast('已延后 ' + snoozeMin + ' 分钟提醒');
+      }
+
+      // 与远端 Gist 合并状态
+      function mergeRemoteState(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        if (remote.config && (Number(remote.config.updatedAt) || 0) > (Number(state.config.updatedAt) || 0)) {
+          state.config = Object.assign({}, state.config, remote.config);
+        }
+        if ((Number(remote.lastResetAt) || 0) > (Number(state.lastResetAt) || 0)) {
+          state.lastResetAt = Number(remote.lastResetAt);
+        }
+        if ((Number(remote.snoozeUntil) || 0) > (Number(state.snoozeUntil) || 0)) {
+          state.snoozeUntil = Number(remote.snoozeUntil);
+        }
+        const rDevs = remote.devices || {};
+        const cutoffSlot = Math.floor(Date.now() / 1000 / SLICE_SECONDS) - 360;
+        Object.keys(rDevs).forEach((id) => {
+          const rd = rDevs[id];
+          if (!rd) return;
+          const ld = state.devices[id];
+          if (!ld) {
+            state.devices[id] = {
+              name: rd.name || '远端设备',
+              lastSeen: rd.lastSeen || 0,
+              slices: (rd.slices || []).filter((s) => s >= cutoffSlot)
+            };
+          } else {
+            const union = new Set([...(ld.slices || []), ...(rd.slices || [])].filter((s) => s >= cutoffSlot));
+            state.devices[id] = {
+              name: (rd.lastSeen || 0) >= (ld.lastSeen || 0) ? (rd.name || ld.name) : ld.name,
+              lastSeen: Math.max(ld.lastSeen || 0, rd.lastSeen || 0),
+              slices: Array.from(union).sort((a, b) => a - b)
+            };
+          }
+        });
+      }
+
+      async function syncWithCloud(showFeedback) {
+        const token = (state.token || '').trim();
+        const gistId = (state.gistId || '').trim();
+        const dotEl = document.getElementById('syncDot');
+        const txtEl = document.getElementById('syncStatusText');
+
+        if (!token || !gistId) {
+          dotEl.className = 'sync-dot warn';
+          txtEl.textContent = '本机模式 (未绑云端)';
+          if (showFeedback) showToast('请先填写 Token 并创建或填入 Gist ID');
+          return;
+        }
+
+        try {
+          txtEl.textContent = '正在同步...';
+          const isGitee = state.provider === 'gitee';
+          const getUrl = isGitee
+            ? 'https://gitee.com/api/v5/gists/' + encodeURIComponent(gistId) + '?access_token=' + encodeURIComponent(token) + '&_t=' + Date.now()
+            : 'https://api.github.com/gists/' + encodeURIComponent(gistId) + '?_t=' + Date.now();
+
+          const headers = { 'Accept': 'application/json' };
+          if (!isGitee) headers['Authorization'] = 'Bearer ' + token;
+
+          const res = await fetch(getUrl, { headers });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const gistObj = await res.json();
+
+          if (gistObj.files && gistObj.files[GIST_FILENAME] && gistObj.files[GIST_FILENAME].content) {
+            try {
+              const remoteData = JSON.parse(gistObj.files[GIST_FILENAME].content);
+              mergeRemoteState(remoteData);
+            } catch (e) {}
+          }
+
+          const payloadToSave = {
+            schemaVersion: 1,
+            updatedAt: Date.now(),
+            config: state.config,
+            lastResetAt: state.lastResetAt,
+            snoozeUntil: state.snoozeUntil,
+            devices: state.devices
+          };
+
+          const patchUrl = isGitee
+            ? 'https://gitee.com/api/v5/gists/' + encodeURIComponent(gistId)
+            : 'https://api.github.com/gists/' + encodeURIComponent(gistId);
+
+          const patchBody = isGitee
+            ? { access_token: token, files: { [GIST_FILENAME]: { content: JSON.stringify(payloadToSave) } } }
+            : { files: { [GIST_FILENAME]: { content: JSON.stringify(payloadToSave) } } };
+
+          const patchHeaders = { 'Content-Type': 'application/json;charset=UTF-8' };
+          if (!isGitee) patchHeaders['Authorization'] = 'Bearer ' + token;
+
+          const patchRes = await fetch(patchUrl, {
+            method: 'PATCH',
+            headers: patchHeaders,
+            body: JSON.stringify(patchBody)
+          });
+          if (!patchRes.ok) throw new Error('写入失败 ' + patchRes.status);
+
+          lastSyncTime = Date.now();
+          dotEl.className = 'sync-dot';
+          txtEl.textContent = '多端已同步';
+          saveState();
+          renderUI();
+          if (showFeedback) showToast('多端用眼账本同步成功');
+        } catch (err) {
+          dotEl.className = 'sync-dot warn';
+          txtEl.textContent = '同步受阻';
+          if (showFeedback) showToast('云同步失败: ' + (err.message || '请检查网络与令牌'));
+        }
+      }
+
+      async function createCloudVault() {
+        const token = (document.getElementById('gistTokenInput').value || '').trim();
+        if (!token) {
+          showToast('请先输入 GitHub 或 Gitee 私人令牌');
+          return;
+        }
+        state.token = token;
+        const isGitee = state.provider === 'gitee';
+        const url = isGitee ? 'https://gitee.com/api/v5/gists' : 'https://api.github.com/gists';
+        const headers = { 'Content-Type': 'application/json;charset=UTF-8' };
+        if (!isGitee) headers['Authorization'] = 'Bearer ' + token;
+
+        const initPayload = {
+          schemaVersion: 1,
+          updatedAt: Date.now(),
+          config: state.config,
+          lastResetAt: state.lastResetAt,
+          snoozeUntil: state.snoozeUntil,
+          devices: state.devices
+        };
+
+        const body = {
+          description: '澄眸 (ChengMou) 跨端用眼节律与远眺同步库',
+          public: false,
+          files: { [GIST_FILENAME]: { content: JSON.stringify(initPayload, null, 2) } }
+        };
+        if (isGitee) body.access_token = token;
+
+        try {
+          showToast('正在创建云端同步库...');
+          const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+          if (!res.ok) throw new Error('状态码 ' + res.status);
+          const data = await res.json();
+          state.gistId = data.id;
+          document.getElementById('gistIdInput').value = data.id;
+          saveState();
+          renderUI();
+          showToast('已自动创建并绑定 Gist 同步库');
+          syncWithCloud(false);
+        } catch (e) {
+          showToast('创建失败，请确认令牌已勾选 gist 权限');
+        }
+      }
+
+      // 与 Android 原生层桥接
+      function notifyNativeBridge() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.updateConfigFromWeb === 'function') {
+          try {
+            window.AndroidBridge.updateConfigFromWeb(JSON.stringify({
+              deviceId: state.deviceId,
+              deviceName: state.deviceName,
+              provider: state.provider,
+              token: state.token,
+              gistId: state.gistId,
+              workLimitMinutes: state.config.workLimitMinutes,
+              breakDurationSeconds: state.config.breakDurationSeconds,
+              naturalRestMinutes: state.config.naturalRestMinutes,
+              snoozeMinutes: state.config.snoozeMinutes,
+              lastResetAt: state.lastResetAt,
+              snoozeUntil: state.snoozeUntil
+            }));
+          } catch (e) {}
+        }
+      }
+
+      function checkAndroidPermissionsUI() {
+        if (!window.AndroidBridge) return;
+        const card = document.getElementById('androidPermCard');
+        card.style.display = 'block';
+        try {
+          const hasOverlay = window.AndroidBridge.canDrawOverlays();
+          const tag = document.getElementById('androidOverlayStatusTag');
+          if (hasOverlay) {
+            tag.textContent = '全局黑屏已就绪';
+            tag.style.background = 'var(--accent-soft)';
+            tag.style.color = 'var(--accent)';
+          } else {
+            tag.textContent = '需开启悬浮窗';
+            tag.style.background = 'var(--warn-soft)';
+            tag.style.color = 'var(--warn)';
+          }
+        } catch (e) {}
+      }
+
+      // 供 Android 原生层回调刷新
+      window.onNativeEyeCareTick = function (nativeJsonStr) {
+        try {
+          const data = JSON.parse(nativeJsonStr);
+          if (data.lastResetAt && data.lastResetAt > state.lastResetAt) {
+            state.lastResetAt = data.lastResetAt;
+          }
+          if (data.snoozeUntil && data.snoozeUntil > state.snoozeUntil) {
+            state.snoozeUntil = data.snoozeUntil;
+          }
+          recordLocalHeartbeat(Date.now());
+          saveState();
+          renderUI();
+        } catch (e) {}
+      };
+
+      // 绑定交互事件
+      function bindEvents() {
+        // 底部导航切换
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+          });
+        });
+
+        // 用眼阈值预设与滑块
+        function setWorkLimit(val) {
+          const v = Math.max(1, Math.min(240, Number(val) || 30));
+          state.config.workLimitMinutes = v;
+          state.config.updatedAt = Date.now();
+          saveState();
+          renderUI();
+        }
+        document.querySelectorAll('#workPresetChips .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            setWorkLimit(chip.dataset.min);
+            showToast('已设为满 ' + chip.dataset.min + ' 分钟强制黑屏');
+          });
+        });
+        document.getElementById('workLimitSlider').addEventListener('input', (e) => setWorkLimit(e.target.value));
+        document.getElementById('workLimitInput').addEventListener('change', (e) => setWorkLimit(e.target.value));
+
+        // 黑屏时长预设与滑块
+        function setBreakSec(val) {
+          const v = Math.max(5, Math.min(600, Number(val) || 60));
+          state.config.breakDurationSeconds = v;
+          state.config.updatedAt = Date.now();
+          saveState();
+          renderUI();
+        }
+        document.querySelectorAll('#breakPresetChips .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            setBreakSec(chip.dataset.sec);
+            showToast('黑屏时长已设为 ' + chip.dataset.sec + ' 秒');
+          });
+        });
+        document.getElementById('breakDurationSlider').addEventListener('input', (e) => setBreakSec(e.target.value));
+        document.getElementById('breakDurationInput').addEventListener('change', (e) => setBreakSec(e.target.value));
+
+        // 自然休息清零滑块
+        function setNaturalRest(val) {
+          const v = Math.max(1, Math.min(60, Number(val) || 5));
+          state.config.naturalRestMinutes = v;
+          state.config.updatedAt = Date.now();
+          saveState();
+          renderUI();
+        }
+        document.getElementById('naturalRestSlider').addEventListener('input', (e) => setNaturalRest(e.target.value));
+        document.getElementById('naturalRestInput').addEventListener('change', (e) => setNaturalRest(e.target.value));
+
+        // 立即黑屏 & 清零
+        document.getElementById('btnStartBreakNow').addEventListener('click', () => {
+          triggerForceBreak(computeDeduplicatedUsage(Date.now()));
+        });
+        document.getElementById('btnResetCycle').addEventListener('click', () => {
+          finishBreakAndReset('已清零本轮多端累计用眼时长');
+        });
+
+        // 一键模拟「手机 15 分钟 + 平板 15 分钟 = 累计达到阈值触发黑屏」
+        document.getElementById('btnSimulateRelay').addEventListener('click', () => {
+          const nowSlot = Math.floor(Date.now() / 1000 / SLICE_SECONDS);
+          const totalNeededSlots = Math.ceil((state.config.workLimitMinutes * 60) / SLICE_SECONDS);
+          const halfSlots = Math.floor(totalNeededSlots / 2);
+          const otherSlots = totalNeededSlots - halfSlots;
+
+          state.lastResetAt = Date.now() - (totalNeededSlots + 4) * SLICE_SECONDS * 1000;
+          state.snoozeUntil = 0;
+
+          const phoneSlices = [];
+          for (let i = totalNeededSlots; i > otherSlots; i--) {
+            phoneSlices.push(nowSlot - i);
+          }
+          const tabletSlices = [];
+          for (let i = otherSlots; i >= 1; i--) {
+            tabletSlices.push(nowSlot - i);
+          }
+
+          state.devices['sim_phone'] = {
+            name: '手机端',
+            lastSeen: Date.now() - otherSlots * SLICE_SECONDS * 1000,
+            slices: phoneSlices
+          };
+          state.devices['sim_tablet'] = {
+            name: '平板端',
+            lastSeen: Date.now(),
+            slices: tabletSlices
+          };
+
+          saveState();
+          renderUI();
+        });
+
+        // 黑屏内「延后 5 分钟」与「长按 1.5 秒跳过」
+        document.getElementById('btnSnoozeBreak').addEventListener('click', snoozeBreak);
+
+        let holdTimer = null;
+        let holdPct = 0;
+        const holdBtn = document.getElementById('btnHoldSkip');
+        const holdBar = document.getElementById('holdSkipBar');
+        function startHold(e) {
+          e.preventDefault();
+          holdPct = 0;
+          clearInterval(holdTimer);
+          holdTimer = setInterval(() => {
+            holdPct += 4;
+            holdBar.style.width = Math.min(100, holdPct) + '%';
+            if (holdPct >= 100) {
+              clearInterval(holdTimer);
+              holdBar.style.width = '0%';
+              finishBreakAndReset('已跳过本次远眺并重置计时');
+            }
+          }, 60);
+        }
+        function cancelHold() {
+          clearInterval(holdTimer);
+          holdPct = 0;
+          holdBar.style.width = '0%';
+        }
+        holdBtn.addEventListener('mousedown', startHold);
+        holdBtn.addEventListener('touchstart', startHold, { passive: false });
+        window.addEventListener('mouseup', cancelHold);
+        window.addEventListener('touchend', cancelHold);
+
+        // 云同步配置绑定
+        document.getElementById('deviceNameInput').value = state.deviceName;
+        document.getElementById('gistTokenInput').value = state.token;
+        document.getElementById('gistIdInput').value = state.gistId;
+
+        document.querySelectorAll('#providerChips .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.provider = chip.dataset.provider;
+            saveState();
+            renderUI();
+          });
+        });
+
+        document.getElementById('btnSaveAndSync').addEventListener('click', () => {
+          state.deviceName = (document.getElementById('deviceNameInput').value || '').trim() || detectDefaultDeviceName();
+          state.token = (document.getElementById('gistTokenInput').value || '').trim();
+          state.gistId = (document.getElementById('gistIdInput').value || '').trim();
+          saveState();
+          syncWithCloud(true);
+        });
+
+        document.getElementById('btnCreateVault').addEventListener('click', createCloudVault);
+        document.getElementById('syncBadgeBtn').addEventListener('click', () => syncWithCloud(true));
+
+        // 配对码导出与导入（兼容 TT1- / SL1- / CM1-）
+        document.getElementById('btnCopyPairCode').addEventListener('click', () => {
+          state.token = (document.getElementById('gistTokenInput').value || state.token || '').trim();
+          state.gistId = (document.getElementById('gistIdInput').value || state.gistId || '').trim();
+          if (!state.token || !state.gistId) {
+            showToast('请先配置 Token 与 Gist ID');
+            return;
+          }
+          const code = 'CM1-' + btoa(unescape(encodeURIComponent(JSON.stringify({
+            p: state.provider,
+            t: state.token,
+            g: state.gistId
+          }))));
+          navigator.clipboard.writeText(code).then(() => showToast('已复制本机配对码'));
+        });
+
+        document.getElementById('btnImportPairCode').addEventListener('click', () => {
+          const raw = (document.getElementById('pairCodeInput').value || '').trim();
+          if (!raw) {
+            showToast('请先粘贴配对码');
+            return;
+          }
+          try {
+            const prefix = raw.slice(0, 4);
+            if (!['CM1-', 'TT1-', 'SL1-'].includes(prefix)) throw new Error('格式不符');
+            const obj = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+            state.provider = obj.p || (obj.m === 'gitee' ? 'gitee' : 'gitee');
+            state.token = obj.t || '';
+            state.gistId = obj.g || '';
+            document.getElementById('gistTokenInput').value = state.token;
+            document.getElementById('gistIdInput').value = state.gistId;
+            saveState();
+            renderUI();
+            syncWithCloud(true);
+          } catch (e) {
+            showToast('配对码解析失败，请检查是否完整');
+          }
+        });
+
+        // 复制 iOS 快捷指令配置参数
+        document.getElementById('btnCopyIosScript').addEventListener('click', () => {
+          const info = JSON.stringify({
+            provider: state.provider,
+            gistId: state.gistId || '填入你的Gist_ID',
+            token: state.token || '填入你的Token',
+            file: GIST_FILENAME
+          }, null, 2);
+          navigator.clipboard.writeText(info).then(() => showToast('已复制 iOS 快捷指令同步参数'));
+        });
+
+        // 底部 GitHub 仓库与在线网页版链接
+        function openExternalLink(url) {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+            window.AndroidBridge.openExternalUrl(url);
+            return;
+          }
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+        document.getElementById('btnOpenGithubRepo').addEventListener('click', () => {
+          openExternalLink('https://github.com/Bibubibu1106/chengmou-eyecare');
+        });
+        document.getElementById('btnOpenGithubPages').addEventListener('click', () => {
+          openExternalLink('https://bibubibu1106.github.io/chengmou-eyecare/');
+        });
+
+        // 安卓权限按钮
+        document.getElementById('btnGrantOverlay').addEventListener('click', () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.requestOverlayPermission === 'function') {
+            window.AndroidBridge.requestOverlayPermission();
+          }
+        });
+        document.getElementById('btnGrantBattery').addEventListener('click', () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.requestIgnoreBatteryOptimizations === 'function') {
+            window.AndroidBridge.requestIgnoreBatteryOptimizations();
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            recordLocalHeartbeat(Date.now());
+            checkAndroidPermissionsUI();
+            renderUI();
+            syncWithCloud(false);
+          }
+        });
+      }
+
+      // 初始化
+      recordLocalHeartbeat(Date.now());
+      bindEvents();
+      checkAndroidPermissionsUI();
+      renderUI();
+      if (state.token && state.gistId) {
+        syncWithCloud(false);
+      }
+
+      // 每 30 秒记录一次活跃时间片，每 60 秒自动与云端 Gist 同步
+      setInterval(() => {
+        if (!document.hidden && !isBreakActive) {
+          recordLocalHeartbeat(Date.now());
+          saveState();
+          renderUI();
+          if (state.token && state.gistId && Date.now() - lastSyncTime >= 58000) {
+            syncWithCloud(false);
+          }
+        }
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
