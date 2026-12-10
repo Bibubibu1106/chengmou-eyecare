@@ -20,7 +20,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private static MainActivity instance;
@@ -68,9 +76,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (webView != null) {
-            webView.evaluateJavascript("if(window.onNativeEyeCareTick) window.onNativeEyeCareTick('{}');", null);
-        }
+        notifyWebTick();
     }
 
     @Override
@@ -96,13 +102,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    public void notifyWebTick(long lastResetAt, long snoozeUntil) {
+    public void notifyWebTick() {
         runOnUiThread(() -> {
             if (webView == null) return;
             try {
+                SharedPreferences prefs = getSharedPreferences(EyeCareService.PREFS_NAME, MODE_PRIVATE);
                 JSONObject obj = new JSONObject();
-                obj.put("lastResetAt", lastResetAt);
-                obj.put("snoozeUntil", snoozeUntil);
+                obj.put("lastResetAt", prefs.getLong("lastResetAt", 0L));
+                obj.put("snoozeUntil", prefs.getLong("snoozeUntil", 0L));
+                obj.put("devices", new JSONObject(prefs.getString("devicesJson", "{}")));
                 String js = "if(window.onNativeEyeCareTick) window.onNativeEyeCareTick(" + JSONObject.quote(obj.toString()) + ");";
                 webView.evaluateJavascript(js, null);
             } catch (Exception ignored) {
@@ -185,8 +193,57 @@ public class MainActivity extends Activity {
                 if (obj.has("breakDurationSeconds")) ed.putInt("breakDurationSeconds", obj.optInt("breakDurationSeconds", 60));
                 if (obj.has("naturalRestMinutes")) ed.putInt("naturalRestMinutes", obj.optInt("naturalRestMinutes", 5));
                 if (obj.has("snoozeMinutes")) ed.putInt("snoozeMinutes", obj.optInt("snoozeMinutes", 5));
-                if (obj.has("lastResetAt")) ed.putLong("lastResetAt", obj.optLong("lastResetAt", 0L));
-                if (obj.has("snoozeUntil")) ed.putLong("snoozeUntil", obj.optLong("snoozeUntil", 0L));
+                if (obj.has("lastResetAt")) {
+                    long wReset = obj.optLong("lastResetAt", 0L);
+                    if (wReset > prefs.getLong("lastResetAt", 0L)) {
+                        ed.putLong("lastResetAt", wReset);
+                    }
+                }
+                if (obj.has("snoozeUntil")) {
+                    long wSnooze = obj.optLong("snoozeUntil", 0L);
+                    if (wSnooze > prefs.getLong("snoozeUntil", 0L)) {
+                        ed.putLong("snoozeUntil", wSnooze);
+                    }
+                }
+                if (obj.has("devices")) {
+                    JSONObject webDevs = obj.optJSONObject("devices");
+                    JSONObject nativeDevs = new JSONObject(prefs.getString("devicesJson", "{}"));
+                    long cutoff = (System.currentTimeMillis() / 1000L) / EyeCareService.SLICE_SECONDS - 360L;
+                    if (webDevs != null) {
+                        Iterator<String> keys = webDevs.keys();
+                        while (keys.hasNext()) {
+                            String id = keys.next();
+                            JSONObject wd = webDevs.optJSONObject(id);
+                            if (wd == null) continue;
+                            JSONObject nd = nativeDevs.optJSONObject(id);
+                            Set<Long> merged = new HashSet<>();
+                            if (nd != null && nd.optJSONArray("slices") != null) {
+                                JSONArray na = nd.optJSONArray("slices");
+                                for (int i = 0; i < na.length(); i++) {
+                                    long s = na.optLong(i, -1L);
+                                    if (s >= cutoff) merged.add(s);
+                                }
+                            }
+                            if (wd.optJSONArray("slices") != null) {
+                                JSONArray wa = wd.optJSONArray("slices");
+                                for (int i = 0; i < wa.length(); i++) {
+                                    long s = wa.optLong(i, -1L);
+                                    if (s >= cutoff) merged.add(s);
+                                }
+                            }
+                            List<Long> sorted = new ArrayList<>(merged);
+                            Collections.sort(sorted);
+                            JSONArray outArr = new JSONArray();
+                            for (Long s : sorted) outArr.put(s);
+                            JSONObject mDev = new JSONObject();
+                            mDev.put("name", wd.optString("name", nd != null ? nd.optString("name", "设备") : "设备"));
+                            mDev.put("lastSeen", Math.max(wd.optLong("lastSeen", 0L), nd != null ? nd.optLong("lastSeen", 0L) : 0L));
+                            mDev.put("slices", outArr);
+                            nativeDevs.put(id, mDev);
+                        }
+                        ed.putString("devicesJson", nativeDevs.toString());
+                    }
+                }
                 ed.putLong("configUpdatedAt", System.currentTimeMillis());
                 ed.apply();
 

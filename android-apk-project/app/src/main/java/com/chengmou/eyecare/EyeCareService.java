@@ -203,7 +203,7 @@ public class EyeCareService extends Service {
         }
 
         if (MainActivity.getInstance() != null) {
-            MainActivity.getInstance().notifyWebTick(prefs.getLong("lastResetAt", 0L), snoozeUntil);
+            MainActivity.getInstance().notifyWebTick();
         }
     }
 
@@ -451,7 +451,7 @@ public class EyeCareService extends Service {
         prefs.edit().putLong("snoozeUntil", until).apply();
         triggerCloudSyncAsync();
         if (MainActivity.getInstance() != null) {
-            MainActivity.getInstance().notifyWebTick(prefs.getLong("lastResetAt", 0L), until);
+            MainActivity.getInstance().notifyWebTick();
         }
     }
 
@@ -466,7 +466,7 @@ public class EyeCareService extends Service {
                 .apply();
         triggerCloudSyncAsync();
         if (MainActivity.getInstance() != null) {
-            MainActivity.getInstance().notifyWebTick(now, 0L);
+            MainActivity.getInstance().notifyWebTick();
         }
     }
 
@@ -548,6 +548,9 @@ public class EyeCareService extends Service {
                 }
                 pConn.getResponseCode();
                 pConn.disconnect();
+                if (MainActivity.getInstance() != null) {
+                    MainActivity.getInstance().notifyWebTick();
+                }
             } catch (Exception ignored) {
             }
         });
@@ -560,12 +563,16 @@ public class EyeCareService extends Service {
             long remoteReset = remote.optLong("lastResetAt", 0L);
             if (remoteReset > localReset) {
                 ed.putLong("lastResetAt", remoteReset);
+                if (isOverlayShowing) hideGlobalOverlay();
             }
 
             long localSnooze = prefs.getLong("snoozeUntil", 0L);
             long remoteSnooze = remote.optLong("snoozeUntil", 0L);
             if (remoteSnooze > localSnooze) {
                 ed.putLong("snoozeUntil", remoteSnooze);
+                if (isOverlayShowing && remoteSnooze > System.currentTimeMillis()) {
+                    hideGlobalOverlay();
+                }
             }
 
             JSONObject rCfg = remote.optJSONObject("config");

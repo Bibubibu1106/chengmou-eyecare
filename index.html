@@ -1164,9 +1164,13 @@
           c.classList.toggle('active', c.dataset.provider === state.provider);
         });
 
-        // 检查是否达到强制黑屏阈值
+        // 检查是否达到强制黑屏阈值，或是否已在其他设备解除黑屏
         const now = Date.now();
-        if (!isBreakActive && usage.activeSeconds >= limitSec && now >= (state.snoozeUntil || 0)) {
+        if (isBreakActive && (usage.activeSeconds < limitSec || now < (state.snoozeUntil || 0))) {
+          clearInterval(breakTimerId);
+          isBreakActive = false;
+          document.getElementById('blackoutOverlay').classList.remove('show');
+        } else if (!isBreakActive && usage.activeSeconds >= limitSec && now >= (state.snoozeUntil || 0)) {
           triggerForceBreak(usage);
         }
       }
@@ -1407,7 +1411,8 @@
               naturalRestMinutes: state.config.naturalRestMinutes,
               snoozeMinutes: state.config.snoozeMinutes,
               lastResetAt: state.lastResetAt,
-              snoozeUntil: state.snoozeUntil
+              snoozeUntil: state.snoozeUntil,
+              devices: state.devices
             }));
           } catch (e) {}
         }
@@ -1436,14 +1441,11 @@
       window.onNativeEyeCareTick = function (nativeJsonStr) {
         try {
           const data = JSON.parse(nativeJsonStr);
-          if (data.lastResetAt && data.lastResetAt > state.lastResetAt) {
-            state.lastResetAt = data.lastResetAt;
-          }
-          if (data.snoozeUntil && data.snoozeUntil > state.snoozeUntil) {
-            state.snoozeUntil = data.snoozeUntil;
-          }
+          mergeRemoteState(data);
           recordLocalHeartbeat(Date.now());
-          saveState();
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
           renderUI();
         } catch (e) {}
       };
@@ -1698,13 +1700,16 @@
         syncWithCloud(false);
       }
 
-      // 每 30 秒记录一次活跃时间片，每 60 秒自动与云端 Gist 同步
+      // 每 15 秒检查一次状态，每 45 秒自动与云端 Gist 同步（黑屏期间亦监听其他设备的解除/延后信号）
       setInterval(() => {
-        if (!document.hidden && !isBreakActive) {
-          recordLocalHeartbeat(Date.now());
-          saveState();
+        if (!document.hidden) {
+          if (!isBreakActive) {
+            recordLocalHeartbeat(Date.now());
+            saveState();
+          }
           renderUI();
-          if (state.token && state.gistId && Date.now() - lastSyncTime >= 58000) {
+          const syncInterval = isBreakActive ? 20000 : 45000;
+          if (state.token && state.gistId && Date.now() - lastSyncTime >= syncInterval) {
             syncWithCloud(false);
           }
         }

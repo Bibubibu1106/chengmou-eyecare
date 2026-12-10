@@ -291,7 +291,9 @@ class ChengMouDesktopApp:
         self.breakdown_lbl.config(text="各端明细：" + (" + ".join(breakdown) if breakdown else "刚刚开始新周期"))
 
         now_ms = int(time.time() * 1000)
-        if not self.is_break_active and used_sec >= limit_sec and now_ms >= self.state.get("snoozeUntil", 0):
+        if self.is_break_active and (used_sec < limit_sec or now_ms < self.state.get("snoozeUntil", 0)):
+            self.close_blackout_windows()
+        elif not self.is_break_active and used_sec >= limit_sec and now_ms >= self.state.get("snoozeUntil", 0):
             self.start_force_break()
 
     def start_force_break(self):
@@ -299,13 +301,17 @@ class ChengMouDesktopApp:
             return
         self.is_break_active = True
         self.break_remaining = max(5, int(self.state["config"].get("breakDurationSeconds", 60)))
+        self.skip_confirm_armed = False
 
         win = tk.Toplevel(self.root)
         win.configure(bg="#050807")
-        win.attributes("-topmost", True)
-        win.attributes("-fullscreen", True)
+        sw = max(1920, win.winfo_screenwidth())
+        sh = max(1080, win.winfo_screenheight())
+        win.geometry(f"{sw}x{sh}+0+0")
         win.overrideredirect(True)
-        win.geometry(f"{win.winfo_screenwidth()}x{win.winfo_screenheight()}+0+0")
+        win.attributes("-topmost", True)
+        win.lift()
+        win.focus_force()
 
         center = tk.Frame(win, bg="#050807")
         center.place(relx=0.5, rely=0.5, anchor="center")
@@ -331,10 +337,17 @@ class ChengMouDesktopApp:
             btn_box, text="延后 5 分钟", command=self.snooze_break,
             bg="#1A2E29", fg="#B8D4CD", relief="flat", padx=20, pady=10
         ).pack(side="left", padx=10)
+
+        def on_skip_click():
+            if not self.skip_confirm_armed:
+                self.skip_confirm_armed = True
+                skip_btn.config(text="再点一次确认跳过")
+            else:
+                self.reset_cycle()
+
         skip_btn = tk.Button(
-            btn_box, text="双击跳过本次", bg="#261C1C", fg="#E0A0A0", relief="flat", padx=20, pady=10
+            btn_box, text="跳过本次", command=on_skip_click, bg="#261C1C", fg="#E0A0A0", relief="flat", padx=20, pady=10
         )
-        skip_btn.bind("<Double-Button-1>", lambda e: self.reset_cycle())
         skip_btn.pack(side="left", padx=10)
 
         self.blackout_windows.append(win)
@@ -461,9 +474,10 @@ class ChengMouDesktopApp:
     def schedule_tick(self):
         if not self.is_break_active:
             self.record_local_slice()
-            self.refresh_ui()
-            if self.state.get("token") and self.state.get("gistId") and (time.time() - self.last_sync_ts >= 55):
-                threading.Thread(target=self.sync_cloud, args=(False,), daemon=True).start()
+        self.refresh_ui()
+        sync_gap = 20 if self.is_break_active else 45
+        if self.state.get("token") and self.state.get("gistId") and (time.time() - self.last_sync_ts >= sync_gap):
+            threading.Thread(target=self.sync_cloud, args=(False,), daemon=True).start()
         self.root.after(15000, self.schedule_tick)
 
 
