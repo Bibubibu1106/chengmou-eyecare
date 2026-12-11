@@ -237,9 +237,22 @@ public class MainActivity extends Activity {
                             for (Long s : sorted) outArr.put(s);
                             JSONObject mDev = new JSONObject();
                             mDev.put("name", wd.optString("name", nd != null ? nd.optString("name", "设备") : "设备"));
+                            mDev.put("type", wd.optString("type", nd != null ? nd.optString("type", "phone") : "phone"));
                             mDev.put("lastSeen", Math.max(wd.optLong("lastSeen", 0L), nd != null ? nd.optLong("lastSeen", 0L) : 0L));
+                            mDev.put("metaUpdatedAt", Math.max(wd.optLong("metaUpdatedAt", 0L), nd != null ? nd.optLong("metaUpdatedAt", 0L) : 0L));
                             mDev.put("slices", outArr);
                             nativeDevs.put(id, mDev);
+                        }
+                        if (obj.has("deletedDeviceIds")) {
+                            JSONObject delObj = obj.optJSONObject("deletedDeviceIds");
+                            if (delObj != null) {
+                                Iterator<String> dKeys = delObj.keys();
+                                while (dKeys.hasNext()) {
+                                    String dId = dKeys.next();
+                                    nativeDevs.remove(dId);
+                                }
+                                ed.putString("deletedDeviceIdsJson", delObj.toString());
+                            }
                         }
                         ed.putString("devicesJson", nativeDevs.toString());
                     }

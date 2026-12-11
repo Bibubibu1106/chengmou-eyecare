@@ -521,6 +521,7 @@ public class EyeCareService extends Service {
                 payload.put("lastResetAt", prefs.getLong("lastResetAt", 0L));
                 payload.put("snoozeUntil", prefs.getLong("snoozeUntil", 0L));
                 payload.put("devices", new JSONObject(prefs.getString("devicesJson", "{}")));
+                payload.put("deletedDeviceIds", new JSONObject(prefs.getString("deletedDeviceIdsJson", "{}")));
 
                 JSONObject fileEntry = new JSONObject();
                 fileEntry.put("content", payload.toString());
@@ -620,8 +621,17 @@ public class EyeCareService extends Service {
                     for (Long s : sorted) outArr.put(s);
 
                     JSONObject mergedDev = new JSONObject();
-                    mergedDev.put("name", rd.optString("name", ld != null ? ld.optString("name", "设备") : "设备"));
+                    boolean rNewer = rd.optLong("metaUpdatedAt", 0L) > (ld != null ? ld.optLong("metaUpdatedAt", 0L) : 0L);
+                    String mName = rNewer
+                            ? rd.optString("name", ld != null ? ld.optString("name", "设备") : "设备")
+                            : (ld != null ? ld.optString("name", rd.optString("name", "设备")) : rd.optString("name", "设备"));
+                    String mType = rNewer
+                            ? rd.optString("type", ld != null ? ld.optString("type", "phone") : "phone")
+                            : (ld != null ? ld.optString("type", rd.optString("type", "phone")) : rd.optString("type", "phone"));
+                    mergedDev.put("name", mName);
+                    mergedDev.put("type", mType);
                     mergedDev.put("lastSeen", Math.max(rd.optLong("lastSeen", 0L), ld != null ? ld.optLong("lastSeen", 0L) : 0L));
+                    mergedDev.put("metaUpdatedAt", Math.max(rd.optLong("metaUpdatedAt", 0L), ld != null ? ld.optLong("metaUpdatedAt", 0L) : 0L));
                     mergedDev.put("slices", outArr);
                     localDevs.put(id, mergedDev);
                 }

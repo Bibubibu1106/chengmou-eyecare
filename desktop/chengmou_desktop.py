@@ -264,11 +264,11 @@ class ChengMouDesktopApp:
             pass
 
         pair_raw = self.pair_var.get().strip()
-        if pair_raw.startswith(("CM1-", "TT1-", "SL1-")):
+        if pair_raw.startswith("CM1-"):
             try:
                 decoded = base64.b64decode(pair_raw[4:]).decode("utf-8")
                 obj = json.loads(urllib.parse.unquote(decoded))
-                self.state["provider"] = obj.get("p") or ("gitee" if obj.get("m") == "gitee" else "gitee")
+                self.state["provider"] = obj.get("p") or "github"
                 self.state["token"] = obj.get("t", "")
                 self.state["gistId"] = obj.get("g", "")
             except Exception:

@@ -449,6 +449,22 @@
       text-align: center;
     }
 
+    /* 教程说明小卡片 */
+    .guide-steps {
+      background: var(--surface-pill);
+      border: 1px solid var(--divider);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .guide-steps strong {
+      color: var(--text-main);
+    }
+
     /* 表单与输入框 */
     .field-group {
       margin-bottom: 12px;
@@ -488,6 +504,149 @@
 
     .platform-item:last-child {
       margin-bottom: 0;
+    }
+
+    /* 设备管理列表 (增删查改) */
+    .dev-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .dev-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--surface-pill);
+      border: 1px solid var(--divider);
+    }
+
+    .dev-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dev-row-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      flex-wrap: wrap;
+    }
+
+    .dev-type-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dev-self-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--accent-sky-soft);
+      color: var(--accent-sky);
+      font-weight: 600;
+    }
+
+    .dev-row-sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .dev-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dev-act-btn {
+      border: 1px solid var(--divider);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .dev-act-btn.danger {
+      color: var(--danger);
+      border-color: rgba(214, 90, 90, 0.25);
+    }
+
+    /* 轻量编辑弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 19, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 56px 16px 24px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--divider);
+      background: var(--surface-pill);
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
     }
 
     .platform-head {
@@ -825,9 +984,13 @@
           <span class="card-tag" id="providerTag">支持 GitHub / Gitee</span>
         </div>
 
-        <div class="field-group">
-          <label class="field-label">当前设备名称（用于区分手机/平板/电脑贡献）</label>
-          <input type="text" id="deviceNameInput" class="field-input" placeholder="例如：iQOO 手机 / 平板 / MacBook" />
+        <div class="guide-steps">
+          <div><strong>云端同步池有什么用？</strong><br/>将手机、平板、电脑的亮屏用眼时长实时合并计算（例如手机看 15 分钟 + 平板看 15 分钟 = 累计 30 分钟触发黑屏），任意一端完成远眺后全端自动同步清零。</div>
+          <div style="margin-top: 7px;"><strong>怎么获取下面两串字符？</strong><br/>
+            1. <strong>私人令牌 (Token)</strong>：选 <strong>Gitee</strong> 可前往 <code>gitee.com</code>「设置 → 私人令牌」新建（仅勾选 <code>gists</code>）；选 <strong>GitHub</strong> 可前往 <code>github.com/settings/tokens</code> 新建（勾选 <code>gist</code> 权限），复制生成的令牌填到下方第 1 框。<br/>
+            2. <strong>同步库 Gist ID（那串数字/字母）</strong>：首台设备<strong>不用自己找</strong>！填好令牌后直接把第 2 框留空，点击下方<strong>「自动创建新同步库」</strong>就会自动生成这串 ID 并填入。<br/>
+            3. <strong>其他设备接入</strong>：在首台设备点「复制本机码」，发到其他设备粘贴点「导入」即可秒级连通。
+          </div>
         </div>
 
         <div class="field-group">
@@ -839,13 +1002,13 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label">私人令牌 (Personal Access Token，仅需勾选 gist 权限)</label>
-          <input type="password" id="gistTokenInput" class="field-input" placeholder="粘贴 GitHub 或 Gitee Token" />
+          <label class="field-label">1. 私人令牌 (Token，仅需勾选 gist 权限)</label>
+          <input type="password" id="gistTokenInput" class="field-input" placeholder="粘贴 GitHub 或 Gitee 私人令牌" />
         </div>
 
         <div class="field-group">
-          <label class="field-label">Gist ID（留空点击下方「自动创建同步库」即可）</label>
-          <input type="text" id="gistIdInput" class="field-input" placeholder="已绑定的 Gist ID" />
+          <label class="field-label">2. 同步库 Gist ID（首台设备留空，点下方自动创建）</label>
+          <input type="text" id="gistIdInput" class="field-input" placeholder="点自动创建生成，或填入已有 Gist ID" />
         </div>
 
         <div class="action-row">
@@ -854,15 +1017,30 @@
         </div>
 
         <div class="setting-block" style="margin-top: 8px;">
-          <div class="field-label">一键跨端配对码（兼容直接粘贴「时光待办 / 赏味志」配对码）</div>
+          <div class="field-label">3. 一键跨端配对码（复制本机码发给其他设备一键导入）</div>
           <div class="slider-row" style="margin-top: 6px;">
-            <input type="text" id="pairCodeInput" class="field-input" placeholder="粘贴 CM1- / TT1- / SL1- 配对码" />
+            <input type="text" id="pairCodeInput" class="field-input" placeholder="粘贴 CM1- 开头的配对码" />
             <button class="btn-mini" id="btnImportPairCode" style="padding: 10px 13px;">导入</button>
             <button class="btn-mini" id="btnCopyPairCode" style="padding: 10px 13px; background: var(--accent);">复制本机码</button>
           </div>
         </div>
+      </section>
 
-        <div style="margin-top: 10px;">
+      <!-- 已接入设备管理（设备区分说明 + 增删查改） -->
+      <section class="glass-card">
+        <div class="card-header">
+          <div class="card-title">已接入设备管理</div>
+          <button class="btn-mini" id="btnAddDevice" style="background: var(--accent);">+ 新增设备</button>
+        </div>
+
+        <div class="guide-steps" style="margin-bottom: 10px;">
+          <strong>设备是如何区分与合并计时的？</strong><br/>
+          每台设备拥有独立 ID 并归为 <strong>【手机】【平板】【电脑】</strong> 三类，不会互相混淆。不同设备先后使用会<strong>累加时长</strong>；多台设备同一分钟同时亮屏会自动<strong>去重合并</strong>（只记 1 分钟）。下方列表实时展示所有已同步设备，支持改名、改类别、校准本轮时长或移除旧设备。
+        </div>
+
+        <div class="dev-list" id="deviceManagerList"></div>
+
+        <div style="margin-top: 12px;">
           <button class="btn btn-soft" id="btnSimulateRelay" style="width: 100%;">一键模拟跨端达标黑屏</button>
         </div>
       </section>
@@ -923,6 +1101,36 @@
     <div class="nav-tab" data-tab="tab-settings">设置</div>
   </nav>
 
+  <!-- 设备新增/编辑弹窗 -->
+  <div id="deviceModalMask" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="deviceModalTitle">编辑设备信息</div>
+        <button type="button" class="modal-close" id="btnCloseDeviceModal">×</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label">设备名称</label>
+        <input type="text" id="modalDevNameInput" class="field-input" placeholder="例如：主力 iQOO 手机 / 客厅 iPad / MacBook" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">设备类别</label>
+        <div class="preset-chips" id="modalDevTypeChips" style="margin-bottom: 2px;">
+          <span class="chip active" data-type="phone">手机</span>
+          <span class="chip" data-type="tablet">平板</span>
+          <span class="chip" data-type="computer">电脑</span>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">本轮已用眼时长校准（分钟）</label>
+        <input type="number" id="modalDevMinutesInput" class="field-input" min="0" max="240" value="0" />
+      </div>
+      <div class="action-row" style="margin-top: 14px;">
+        <button type="button" class="btn btn-primary" id="btnSaveDeviceModal">保存修改</button>
+        <button type="button" class="btn btn-soft" id="btnCancelDeviceModal">取消</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 全屏强制黑屏护眼层 -->
   <div id="blackoutOverlay" class="blackout-overlay">
     <div class="breathe-orb">
@@ -949,14 +1157,38 @@
 
       function detectDefaultDeviceName() {
         const ua = navigator.userAgent || '';
-        if (/iPad/i.test(ua)) return 'iPad 平板';
-        if (/iPhone/i.test(ua)) return 'iPhone 手机';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/iPhone/i.test(ua)) return 'iPhone';
         if (/Android/i.test(ua)) {
           return /Mobile/i.test(ua) ? 'Android 手机' : 'Android 平板';
         }
         if (/Macintosh/i.test(ua)) return 'Mac 电脑';
         if (/Windows/i.test(ua)) return 'Windows 电脑';
-        return '澄眸终端';
+        return '我的电脑';
+      }
+
+      function detectDefaultDeviceType() {
+        const ua = navigator.userAgent || '';
+        if (/iPad/i.test(ua)) return 'tablet';
+        if (/iPhone/i.test(ua)) return 'phone';
+        if (/Android/i.test(ua)) {
+          return /Mobile/i.test(ua) ? 'phone' : 'tablet';
+        }
+        return 'computer';
+      }
+
+      function inferDeviceType(name, savedType) {
+        if (savedType === 'phone' || savedType === 'tablet' || savedType === 'computer') return savedType;
+        const n = String(name || '');
+        if (/平板|iPad|Tab|Pad/i.test(n)) return 'tablet';
+        if (/手机|iPhone|Android|iQOO|小米|华为|vivo|OPPO/i.test(n)) return 'phone';
+        return 'computer';
+      }
+
+      function getTypeLabel(type) {
+        if (type === 'phone') return '手机';
+        if (type === 'tablet') return '平板';
+        return '电脑';
       }
 
       function genDeviceId() {
@@ -966,6 +1198,7 @@
       const defaultState = {
         deviceId: genDeviceId(),
         deviceName: detectDefaultDeviceName(),
+        deviceType: detectDefaultDeviceType(),
         provider: 'github', // 'github' | 'gitee'
         token: '',
         gistId: '',
@@ -978,7 +1211,8 @@
         },
         lastResetAt: Date.now(),
         snoozeUntil: 0,
-        devices: {}
+        devices: {},
+        deletedDeviceIds: {}
       };
 
       let state = loadState();
@@ -986,16 +1220,27 @@
       let breakRemainingSec = 0;
       let breakTimerId = null;
       let lastSyncTime = 0;
+      let editingDeviceId = null;
+      let modalSelectedType = 'phone';
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            return Object.assign({}, defaultState, parsed, {
+            const st = Object.assign({}, defaultState, parsed, {
               config: Object.assign({}, defaultState.config, parsed.config || {}),
-              devices: parsed.devices || {}
+              devices: parsed.devices || {},
+              deletedDeviceIds: parsed.deletedDeviceIds || {}
             });
+            // 自动清理旧版演示残留的 sim_phone / sim_tablet，避免与真实设备重叠
+            delete st.devices['sim_phone'];
+            delete st.devices['sim_tablet'];
+            if (st.deviceName === '澄眸终端') {
+              st.deviceName = detectDefaultDeviceName();
+            }
+            st.deviceType = inferDeviceType(st.deviceName, st.deviceType);
+            return st;
           }
         } catch (e) {}
         return JSON.parse(JSON.stringify(defaultState));
@@ -1026,12 +1271,15 @@
         if (!state.devices[state.deviceId]) {
           state.devices[state.deviceId] = {
             name: state.deviceName,
+            type: state.deviceType || inferDeviceType(state.deviceName),
             lastSeen: now,
+            metaUpdatedAt: now,
             slices: []
           };
         }
         const dev = state.devices[state.deviceId];
         dev.name = state.deviceName;
+        dev.type = state.deviceType || inferDeviceType( dev.name, dev.type );
         dev.lastSeen = now;
         const set = new Set((dev.slices || []).filter((s) => s >= cutoffSlot));
         set.add(slot);
@@ -1049,11 +1297,18 @@
         const perDeviceSlots = {};
 
         Object.keys(state.devices || {}).forEach((id) => {
+          if (state.deletedDeviceIds && state.deletedDeviceIds[id]) return;
           const d = state.devices[id];
           if (!d || !Array.isArray(d.slices)) return;
           const valid = d.slices.filter((s) => s >= resetSlot);
           if (valid.length > 0) {
-            perDeviceSlots[id] = { name: d.name || '设备', count: 0, lastSeen: d.lastSeen || 0 };
+            const dType = inferDeviceType(d.name, d.type);
+            perDeviceSlots[id] = {
+              name: d.name || '设备',
+              type: dType,
+              count: 0,
+              lastSeen: d.lastSeen || 0
+            };
             valid.forEach((s) => {
               if (!unionMap.has(s)) unionMap.set(s, []);
               unionMap.get(s).push(id);
@@ -1085,16 +1340,20 @@
         const activeSlots = sortedSlots.slice(cycleStartIdx);
         activeSlots.forEach((s) => {
           const devIds = unionMap.get(s) || [];
-          devIds.forEach((id) => {
-            if (perDeviceSlots[id]) perDeviceSlots[id].count += 1;
-          });
+          if (devIds.length > 0) {
+            const share = 1 / devIds.length;
+            devIds.forEach((id) => {
+              if (perDeviceSlots[id]) perDeviceSlots[id].count += share;
+            });
+          }
         });
 
         const breakdown = Object.keys(perDeviceSlots)
           .map((id) => ({
             id,
             name: perDeviceSlots[id].name,
-            seconds: perDeviceSlots[id].count * SLICE_SECONDS,
+            type: perDeviceSlots[id].type,
+            seconds: Math.round(perDeviceSlots[id].count * SLICE_SECONDS),
             isSelf: id === state.deviceId
           }))
           .filter((item) => item.seconds > 0)
@@ -1104,6 +1363,67 @@
           activeSeconds: activeSlots.length * SLICE_SECONDS,
           deviceBreakdown: breakdown
         };
+      }
+
+      function formatLastSeen(ts) {
+        if (!ts) return '未活跃';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 65) return '当前在线';
+        if (diffSec < 3600) return Math.floor(diffSec / 60) + ' 分钟前同步';
+        if (diffSec < 86400) return Math.floor(diffSec / 3600) + ' 小时前同步';
+        return Math.floor(diffSec / 86400) + ' 天前同步';
+      }
+
+      function renderDeviceManagerList(usage) {
+        const box = document.getElementById('deviceManagerList');
+        if (!box) return;
+        const secMap = {};
+        (usage.deviceBreakdown || []).forEach((b) => { secMap[b.id] = b.seconds; });
+
+        const ids = Object.keys(state.devices || {}).filter((id) => !(state.deletedDeviceIds && state.deletedDeviceIds[id]));
+        ids.sort((a, b) => {
+          if (a === state.deviceId) return -1;
+          if (b === state.deviceId) return 1;
+          return (state.devices[b].lastSeen || 0) - (state.devices[a].lastSeen || 0);
+        });
+
+        if (ids.length === 0) {
+          box.innerHTML = '<div class="platform-desc" style="text-align:center;padding:12px;">暂无设备</div>';
+          return;
+        }
+
+        box.innerHTML = ids.map((id) => {
+          const d = state.devices[id] || {};
+          const isSelf = id === state.deviceId;
+          const dType = inferDeviceType(d.name, d.type);
+          const typeLabel = getTypeLabel(dType);
+          const usedSec = secMap[id] || 0;
+          const mins = usedSec / 60;
+          const minStr = Number.isInteger(mins) ? String(mins) : mins.toFixed(1);
+          const seenStr = isSelf ? '本机当前在线' : formatLastSeen(d.lastSeen);
+
+          return '<div class="dev-row">' +
+            '<div class="dev-row-main">' +
+              '<div class="dev-row-title">' +
+                '<span class="dev-type-badge">' + typeLabel + '</span>' +
+                '<span>' + (d.name || '未命名设备') + '</span>' +
+                (isSelf ? '<span class="dev-self-badge">本机</span>' : '') +
+              '</div>' +
+              '<div class="dev-row-sub">' + seenStr + ' · 本轮累计 ' + minStr + ' 分钟</div>' +
+            '</div>' +
+            '<div class="dev-row-actions">' +
+              '<button type="button" class="dev-act-btn" data-edit-dev="' + id + '">编辑</button>' +
+              (!isSelf ? '<button type="button" class="dev-act-btn danger" data-del-dev="' + id + '">移除</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        box.querySelectorAll('[data-edit-dev]').forEach((btn) => {
+          btn.addEventListener('click', () => openDeviceModal(btn.getAttribute('data-edit-dev')));
+        });
+        box.querySelectorAll('[data-del-dev]').forEach((btn) => {
+          btn.addEventListener('click', () => deleteDeviceById(btn.getAttribute('data-del-dev')));
+        });
       }
 
       function formatMMSS(totalSec) {
@@ -1132,14 +1452,18 @@
         // 渲染各端明细胶囊
         const pillsBox = document.getElementById('devicePillsContainer');
         if (usage.deviceBreakdown.length === 0) {
-          pillsBox.innerHTML = '<div class="device-pill active">' + state.deviceName + ' · 0分</div>';
+          const selfTypeLbl = getTypeLabel(state.deviceType || inferDeviceType(state.deviceName));
+          pillsBox.innerHTML = '<div class="device-pill active">[' + selfTypeLbl + '] ' + state.deviceName + ' · 0分</div>';
         } else {
           pillsBox.innerHTML = usage.deviceBreakdown.map((d) => {
             const minText = (d.seconds / 60).toFixed(d.seconds % 60 === 0 ? 0 : 1) + '分';
+            const tLbl = getTypeLabel(d.type);
             return '<div class="device-pill ' + (d.isSelf ? 'active' : '') + '">' +
-              d.name + ' · ' + minText + '</div>';
+              '[' + tLbl + '] ' + d.name + ' · ' + minText + '</div>';
           }).join('');
         }
+
+        renderDeviceManagerList(usage);
 
         // 同步设置滑块显示
         document.getElementById('workLimitLabel').textContent = state.config.workLimitMinutes + ' 分钟';
@@ -1191,9 +1515,15 @@
         const subText = document.getElementById('blackoutSubText');
         if (usageInfo && usageInfo.deviceBreakdown && usageInfo.deviceBreakdown.length > 0) {
           const detail = usageInfo.deviceBreakdown
-            .map((d) => d.name + ' ' + Math.round(d.seconds / 60) + '分钟')
+            .map((d) => {
+              const mins = d.seconds / 60;
+              const minStr = Number.isInteger(mins) ? String(mins) : mins.toFixed(1);
+              return d.name + ' ' + minStr + '分钟';
+            })
             .join(' + ');
-          subText.textContent = '跨端累计已达 ' + state.config.workLimitMinutes + ' 分钟（' + detail + '）。请移开视线看向 6 米外远处，放松眼部肌肉。';
+          const totalMins = usageInfo.activeSeconds / 60;
+          const totalStr = Number.isInteger(totalMins) ? String(totalMins) : totalMins.toFixed(1);
+          subText.textContent = '跨端累计已达 ' + totalStr + ' 分钟（' + detail + '）。请移开视线看向 6 米外远处，放松眼部肌肉。';
         }
         overlay.classList.add('show');
         updateBreakCountdownUI();
@@ -1255,25 +1585,53 @@
         if ((Number(remote.snoozeUntil) || 0) > (Number(state.snoozeUntil) || 0)) {
           state.snoozeUntil = Number(remote.snoozeUntil);
         }
+        const rDeleted = remote.deletedDeviceIds || {};
+        if (!state.deletedDeviceIds) state.deletedDeviceIds = {};
+        Object.keys(rDeleted).forEach((id) => {
+          const ts = Number(rDeleted[id]) || 1;
+          if (!state.deletedDeviceIds[id] || ts > state.deletedDeviceIds[id]) {
+            state.deletedDeviceIds[id] = ts;
+          }
+          if (id !== state.deviceId) {
+            delete state.devices[id];
+          }
+        });
+
         const rDevs = remote.devices || {};
         const cutoffSlot = Math.floor(Date.now() / 1000 / SLICE_SECONDS) - 360;
         Object.keys(rDevs).forEach((id) => {
+          if (id === 'sim_phone' || id === 'sim_tablet') return;
           const rd = rDevs[id];
           if (!rd) return;
+          const delTs = (state.deletedDeviceIds && state.deletedDeviceIds[id]) || 0;
+          const rdUpdated = Math.max(Number(rd.metaUpdatedAt) || 0, Number(rd.lastSeen) || 0);
+          if (delTs && delTs >= rdUpdated && id !== state.deviceId) return;
+
           const ld = state.devices[id];
           if (!ld) {
             state.devices[id] = {
               name: rd.name || '远端设备',
+              type: inferDeviceType(rd.name, rd.type),
               lastSeen: rd.lastSeen || 0,
+              metaUpdatedAt: rd.metaUpdatedAt || rd.lastSeen || 0,
               slices: (rd.slices || []).filter((s) => s >= cutoffSlot)
             };
           } else {
             const union = new Set([...(ld.slices || []), ...(rd.slices || [])].filter((s) => s >= cutoffSlot));
+            const rMetaNewer = (Number(rd.metaUpdatedAt) || 0) > (Number(ld.metaUpdatedAt) || 0);
+            const mergedName = rMetaNewer ? (rd.name || ld.name) : (ld.name || rd.name);
+            const mergedType = rMetaNewer ? inferDeviceType(mergedName, rd.type) : inferDeviceType(mergedName, ld.type || rd.type);
             state.devices[id] = {
-              name: (rd.lastSeen || 0) >= (ld.lastSeen || 0) ? (rd.name || ld.name) : ld.name,
+              name: mergedName,
+              type: mergedType,
               lastSeen: Math.max(ld.lastSeen || 0, rd.lastSeen || 0),
+              metaUpdatedAt: Math.max(Number(ld.metaUpdatedAt) || 0, Number(rd.metaUpdatedAt) || 0),
               slices: Array.from(union).sort((a, b) => a - b)
             };
+            if (id === state.deviceId) {
+              state.deviceName = mergedName;
+              state.deviceType = mergedType;
+            }
           }
         });
       }
@@ -1318,7 +1676,8 @@
             config: state.config,
             lastResetAt: state.lastResetAt,
             snoozeUntil: state.snoozeUntil,
-            devices: state.devices
+            devices: state.devices,
+            deletedDeviceIds: state.deletedDeviceIds || {}
           };
 
           const patchUrl = isGitee
@@ -1403,6 +1762,7 @@
             window.AndroidBridge.updateConfigFromWeb(JSON.stringify({
               deviceId: state.deviceId,
               deviceName: state.deviceName,
+              deviceType: state.deviceType,
               provider: state.provider,
               token: state.token,
               gistId: state.gistId,
@@ -1412,7 +1772,8 @@
               snoozeMinutes: state.config.snoozeMinutes,
               lastResetAt: state.lastResetAt,
               snoozeUntil: state.snoozeUntil,
-              devices: state.devices
+              devices: state.devices,
+              deletedDeviceIds: state.deletedDeviceIds || {}
             }));
           } catch (e) {}
         }
@@ -1435,6 +1796,81 @@
             tag.style.color = 'var(--warn)';
           }
         } catch (e) {}
+      }
+
+      // 设备管理（增删查改）弹窗逻辑
+      function setDeviceUserSlices(devId, targetMinutes) {
+        const nowMs = Date.now();
+        const nowSlot = Math.floor(nowMs / 1000 / SLICE_SECONDS);
+        const resetSlot = Math.floor((state.lastResetAt || 0) / 1000 / SLICE_SECONDS);
+        const targetSlots = Math.max(0, Math.round((Number(targetMinutes) * 60) / SLICE_SECONDS));
+        const dev = state.devices[devId];
+        if (!dev) return;
+
+        // 保留本周期之前的历史切片，替换本周期内的切片为指定分钟数
+        const oldSlices = (dev.slices || []).filter((s) => s < resetSlot);
+        const newCycleSlices = [];
+        for (let i = targetSlots - 1; i >= 0; i--) {
+          const s = nowSlot - i;
+          if (s >= resetSlot) newCycleSlices.push(s);
+        }
+        // 若当前周期起点距离现在不足 targetSlots，则自动前移 lastResetAt 以容纳校准时长
+        if (targetSlots > 0 && newCycleSlices.length < targetSlots) {
+          const newStartSlot = nowSlot - targetSlots + 1;
+          state.lastResetAt = newStartSlot * SLICE_SECONDS * 1000;
+          newCycleSlices.length = 0;
+          for (let i = 0; i < targetSlots; i++) {
+            newCycleSlices.push(newStartSlot + i);
+          }
+        }
+        dev.slices = [...oldSlices, ...newCycleSlices];
+      }
+
+      function openDeviceModal(devId) {
+        editingDeviceId = devId || null;
+        const mask = document.getElementById('deviceModalMask');
+        const titleEl = document.getElementById('deviceModalTitle');
+        const nameInput = document.getElementById('modalDevNameInput');
+        const minInput = document.getElementById('modalDevMinutesInput');
+
+        const usage = computeDeduplicatedUsage(Date.now());
+        const secMap = {};
+        (usage.deviceBreakdown || []).forEach((b) => { secMap[b.id] = b.seconds; });
+
+        if (editingDeviceId && state.devices[editingDeviceId]) {
+          const d = state.devices[editingDeviceId];
+          titleEl.textContent = editingDeviceId === state.deviceId ? '编辑本机信息' : '编辑已接入设备';
+          nameInput.value = d.name || '';
+          modalSelectedType = inferDeviceType(d.name, d.type);
+          minInput.value = Math.round((secMap[editingDeviceId] || 0) / 60);
+        } else {
+          titleEl.textContent = '新增跨端设备';
+          nameInput.value = '';
+          modalSelectedType = state.deviceType === 'phone' ? 'tablet' : 'phone';
+          minInput.value = 0;
+        }
+
+        document.querySelectorAll('#modalDevTypeChips .chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.type === modalSelectedType);
+        });
+        mask.classList.add('show');
+      }
+
+      function closeDeviceModal() {
+        document.getElementById('deviceModalMask').classList.remove('show');
+        editingDeviceId = null;
+      }
+
+      function deleteDeviceById(devId) {
+        if (!devId || devId === state.deviceId) return;
+        const dName = (state.devices[devId] && state.devices[devId].name) || '该设备';
+        delete state.devices[devId];
+        if (!state.deletedDeviceIds) state.deletedDeviceIds = {};
+        state.deletedDeviceIds[devId] = Date.now();
+        saveState();
+        renderUI();
+        syncWithCloud(false);
+        showToast('已移除设备：' + dName);
       }
 
       // 供 Android 原生层回调刷新
@@ -1515,38 +1951,125 @@
           finishBreakAndReset('已清零本轮多端累计用眼时长');
         });
 
-        // 一键模拟「手机 15 分钟 + 平板 15 分钟 = 累计达到阈值触发黑屏」
+        // 一键模拟「本机 + 另一台跨端设备 = 恰好累计达到当前设定阈值触发黑屏」
         document.getElementById('btnSimulateRelay').addEventListener('click', () => {
-          const nowSlot = Math.floor(Date.now() / 1000 / SLICE_SECONDS);
-          const totalNeededSlots = Math.ceil((state.config.workLimitMinutes * 60) / SLICE_SECONDS);
-          const halfSlots = Math.floor(totalNeededSlots / 2);
-          const otherSlots = totalNeededSlots - halfSlots;
+          const nowMs = Date.now();
+          const nowSlot = Math.floor(nowMs / 1000 / SLICE_SECONDS);
+          const totalNeededSlots = Math.max(2, Math.round((state.config.workLimitMinutes * 60) / SLICE_SECONDS));
+          const firstHalfSlots = Math.floor(totalNeededSlots / 2);
+          const secondHalfSlots = totalNeededSlots - firstHalfSlots;
 
-          state.lastResetAt = Date.now() - (totalNeededSlots + 4) * SLICE_SECONDS * 1000;
+          const startSlot = nowSlot - totalNeededSlots + 1;
+          state.lastResetAt = startSlot * SLICE_SECONDS * 1000;
           state.snoozeUntil = 0;
 
-          const phoneSlices = [];
-          for (let i = totalNeededSlots; i > otherSlots; i--) {
-            phoneSlices.push(nowSlot - i);
-          }
-          const tabletSlices = [];
-          for (let i = otherSlots; i >= 1; i--) {
-            tabletSlices.push(nowSlot - i);
+          // 清理旧版残留模拟键
+          delete state.devices['sim_phone'];
+          delete state.devices['sim_tablet'];
+
+          // 寻找除本机外的第二台设备；若还没有其他设备，则创建一台与本机不同类别的协作设备
+          const otherIds = Object.keys(state.devices).filter(
+            (id) => id !== state.deviceId && !(state.deletedDeviceIds && state.deletedDeviceIds[id])
+          );
+          let peerId = otherIds[0];
+          if (!peerId) {
+            peerId = 'dev_peer_tablet';
+            const selfType = state.deviceType || inferDeviceType(state.deviceName);
+            const peerType = selfType === 'tablet' ? 'phone' : 'tablet';
+            const peerName = peerType === 'tablet' ? 'iPad 平板' : 'Android 手机';
+            if (state.deletedDeviceIds) delete state.deletedDeviceIds[peerId];
+            state.devices[peerId] = {
+              name: peerName,
+              type: peerType,
+              lastSeen: nowMs - secondHalfSlots * SLICE_SECONDS * 1000,
+              metaUpdatedAt: nowMs,
+              slices: []
+            };
           }
 
-          state.devices['sim_phone'] = {
-            name: '手机端',
-            lastSeen: Date.now() - otherSlots * SLICE_SECONDS * 1000,
-            slices: phoneSlices
-          };
-          state.devices['sim_tablet'] = {
-            name: '平板端',
-            lastSeen: Date.now(),
-            slices: tabletSlices
-          };
+          // 清空所有设备在本轮的旧切片，精确注入各一半时长
+          Object.keys(state.devices).forEach((k) => {
+            if (state.devices[k] && Array.isArray(state.devices[k].slices)) {
+              state.devices[k].slices = state.devices[k].slices.filter((s) => s < startSlot);
+            }
+          });
+
+          const peerSlices = [];
+          for (let i = 0; i < firstHalfSlots; i++) {
+            peerSlices.push(startSlot + i);
+          }
+          const selfSlices = [];
+          for (let i = 0; i < secondHalfSlots; i++) {
+            selfSlices.push(startSlot + firstHalfSlots + i);
+          }
+
+          state.devices[peerId].lastSeen = nowMs - secondHalfSlots * SLICE_SECONDS * 1000;
+          state.devices[peerId].slices = [...(state.devices[peerId].slices || []), ...peerSlices];
+
+          if (!state.devices[state.deviceId]) {
+            state.devices[state.deviceId] = {
+              name: state.deviceName,
+              type: state.deviceType,
+              lastSeen: nowMs,
+              metaUpdatedAt: nowMs,
+              slices: []
+            };
+          }
+          state.devices[state.deviceId].lastSeen = nowMs;
+          state.devices[state.deviceId].slices = [...(state.devices[state.deviceId].slices || []), ...selfSlices];
 
           saveState();
           renderUI();
+        });
+
+        // 设备管理弹窗绑定
+        document.getElementById('btnAddDevice').addEventListener('click', () => openDeviceModal(null));
+        document.getElementById('btnCloseDeviceModal').addEventListener('click', closeDeviceModal);
+        document.getElementById('btnCancelDeviceModal').addEventListener('click', closeDeviceModal);
+        document.querySelectorAll('#modalDevTypeChips .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            modalSelectedType = chip.dataset.type;
+            document.querySelectorAll('#modalDevTypeChips .chip').forEach((c) => {
+              c.classList.toggle('active', c.dataset.type === modalSelectedType);
+            });
+          });
+        });
+        document.getElementById('btnSaveDeviceModal').addEventListener('click', () => {
+          const nameVal = (document.getElementById('modalDevNameInput').value || '').trim();
+          if (!nameVal) {
+            showToast('请输入设备名称');
+            return;
+          }
+          const minsVal = Math.max(0, Math.min(240, Number(document.getElementById('modalDevMinutesInput').value) || 0));
+          const nowMs = Date.now();
+          const targetId = editingDeviceId || genDeviceId();
+
+          if (state.deletedDeviceIds) delete state.deletedDeviceIds[targetId];
+          if (!state.devices[targetId]) {
+            state.devices[targetId] = {
+              name: nameVal,
+              type: modalSelectedType,
+              lastSeen: nowMs,
+              metaUpdatedAt: nowMs,
+              slices: []
+            };
+          } else {
+            state.devices[targetId].name = nameVal;
+            state.devices[targetId].type = modalSelectedType;
+            state.devices[targetId].metaUpdatedAt = nowMs;
+          }
+
+          if (targetId === state.deviceId) {
+            state.deviceName = nameVal;
+            state.deviceType = modalSelectedType;
+          }
+
+          setDeviceUserSlices(targetId, minsVal);
+          closeDeviceModal();
+          saveState();
+          renderUI();
+          syncWithCloud(false);
+          showToast('已保存设备：' + nameVal);
         });
 
         // 黑屏内「延后 5 分钟」与「长按 1.5 秒跳过」
@@ -1581,7 +2104,6 @@
         window.addEventListener('touchend', cancelHold);
 
         // 云同步配置绑定
-        document.getElementById('deviceNameInput').value = state.deviceName;
         document.getElementById('gistTokenInput').value = state.token;
         document.getElementById('gistIdInput').value = state.gistId;
 
@@ -1594,7 +2116,6 @@
         });
 
         document.getElementById('btnSaveAndSync').addEventListener('click', () => {
-          state.deviceName = (document.getElementById('deviceNameInput').value || '').trim() || detectDefaultDeviceName();
           state.token = (document.getElementById('gistTokenInput').value || '').trim();
           state.gistId = (document.getElementById('gistIdInput').value || '').trim();
           saveState();
@@ -1604,12 +2125,12 @@
         document.getElementById('btnCreateVault').addEventListener('click', createCloudVault);
         document.getElementById('syncBadgeBtn').addEventListener('click', () => syncWithCloud(true));
 
-        // 配对码导出与导入（兼容 TT1- / SL1- / CM1-）
+        // 配对码导出与导入（CM1- 独立配对码）
         document.getElementById('btnCopyPairCode').addEventListener('click', () => {
           state.token = (document.getElementById('gistTokenInput').value || state.token || '').trim();
           state.gistId = (document.getElementById('gistIdInput').value || state.gistId || '').trim();
           if (!state.token || !state.gistId) {
-            showToast('请先配置 Token 与 Gist ID');
+            showToast('请先填写 Token 并点自动创建同步库');
             return;
           }
           const code = 'CM1-' + btoa(unescape(encodeURIComponent(JSON.stringify({
@@ -1617,20 +2138,19 @@
             t: state.token,
             g: state.gistId
           }))));
-          navigator.clipboard.writeText(code).then(() => showToast('已复制本机配对码'));
+          navigator.clipboard.writeText(code).then(() => showToast('已复制澄眸配对码'));
         });
 
         document.getElementById('btnImportPairCode').addEventListener('click', () => {
           const raw = (document.getElementById('pairCodeInput').value || '').trim();
           if (!raw) {
-            showToast('请先粘贴配对码');
+            showToast('请先粘贴 CM1- 配对码');
             return;
           }
           try {
-            const prefix = raw.slice(0, 4);
-            if (!['CM1-', 'TT1-', 'SL1-'].includes(prefix)) throw new Error('格式不符');
+            if (!raw.startsWith('CM1-')) throw new Error('格式不符');
             const obj = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
-            state.provider = obj.p || (obj.m === 'gitee' ? 'gitee' : 'gitee');
+            state.provider = obj.p || 'github';
             state.token = obj.t || '';
             state.gistId = obj.g || '';
             document.getElementById('gistTokenInput').value = state.token;
@@ -1639,7 +2159,7 @@
             renderUI();
             syncWithCloud(true);
           } catch (e) {
-            showToast('配对码解析失败，请检查是否完整');
+            showToast('配对码格式不正确（需以 CM1- 开头）');
           }
         });
 
